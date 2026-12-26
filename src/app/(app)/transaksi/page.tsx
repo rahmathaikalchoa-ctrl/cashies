@@ -66,8 +66,11 @@ async function History({ searchParams }: { searchParams: PageProps<"/transaksi">
     q: filters.q || undefined,
   };
   const filtered = hasActiveFilters(filters);
-  const income = items.reduce((s, t) => s + (t.type === "income" ? t.amount : 0), 0);
-  const expense = items.reduce((s, t) => s + (t.type === "expense" ? t.amount : 0), 0);
+  // Sama dengan dashboard: Penyesuaian Saldo (kategori sistem) bukan pemasukan/pengeluaran
+  const systemIds = new Set(categories.filter((c) => c.isSystem).map((c) => c.id));
+  const counted = items.filter((t) => !t.categoryId || !systemIds.has(t.categoryId));
+  const income = counted.reduce((s, t) => s + (t.type === "income" ? t.amount : 0), 0);
+  const expense = counted.reduce((s, t) => s + (t.type === "expense" ? t.amount : 0), 0);
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
