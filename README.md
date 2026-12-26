@@ -69,6 +69,10 @@ NEW_USER_PASSWORD=passwordkamu
 ```
 Lalu jalankan `npm run user:create`, dan hapus kedua baris `NEW_USER_*` setelah akunnya berhasil dibuat.
 
+**Lupa password?** Akun username memakai email `@cashies.local` yang tidak bisa menerima email reset. Isi `NEW_USER_USERNAME` dan `NEW_USER_PASSWORD` (password baru) di `.env.local`, jalankan `npm run user:password`, lalu hapus lagi kedua baris itu.
+
+**Backup:** Supabase gratis tidak menyimpan backup otomatis. Unduh **Lainnya → Ekspor & backup → Semua transaksi** tiap akhir bulan.
+
 ### 5. Migrasi otomatis (opsional, direkomendasikan)
 Workflow `.github/workflows/db-migrate.yml` menjalankan `supabase db push` setiap ada perubahan di `supabase/migrations/**` pada branch `main`. Isi GitHub → Settings → Secrets → Actions:
 - `SUPABASE_ACCESS_TOKEN`: dari supabase.com/dashboard/account/tokens

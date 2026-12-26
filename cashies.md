@@ -66,11 +66,11 @@ MVP (P0) cukup enam modul: akun, dompet, kategori, transaksi, dashboard bulanan,
 | Transaksi | Tipe: pemasukan, pengeluaran, transfer; field: nominal, tanggal, dompet, kategori, catatan; edit & hapus | P0 |
 | Dashboard bulanan | Kartu total masuk, keluar, selisih; saldo semua dompet; bar horizontal pengeluaran per kategori (terbesar dulu, maks. 6 + "Lainnya"; menggantikan donut karena lebih mudah dibandingkan); grafik pengeluaran harian + garis rata-rata; 5 transaksi terakhir | P0 |
 | Periode | Pemilih bulan (‹ Nov 2026 ›); semua angka mengikuti bulan terpilih | P0 |
-| Anggaran | Batas per kategori yang **berlaku terus tiap periode sampai diubah** (tidak perlu diisi ulang tiap bulan); progress bar periode berjalan; kuning ≥ 80%, merah ≥ 100% (selalu dengan label/persen, bukan warna saja) | P1 |
-| Riwayat & filter | Daftar transaksi dikelompokkan per tanggal; filter tipe/kategori/dompet; pencarian catatan | P1 |
-| Ekspor | Unduh XLSX (exceljs, server) dan CSV ramah Excel Indonesia (pemisah `;`, BOM UTF-8) per periode atau semua data; sel teks diamankan dari CSV/formula injection. Juga berfungsi sebagai **backup manual** | P1 |
-| Awal bulan custom | Siklus bulan mulai tanggal gajian (mis. tgl 25), bukan selalu tgl 1 | P1 |
-| PWA | Bisa di-install ke home screen, ikon & splash | P1 |
+| Anggaran | Batas per kategori yang **berlaku terus tiap periode sampai diubah** (tidak perlu diisi ulang tiap bulan); progress bar periode berjalan; kuning ≥ 80%, merah ≥ 100% (selalu dengan label/persen, bukan warna saja) | P1 ✅ |
+| Riwayat & filter | Daftar transaksi dikelompokkan per tanggal; filter tipe/kategori/dompet (dompet asal atau tujuan transfer); pencarian catatan & nama kategori di semua periode; "Tampilkan lebih banyak" per 100 transaksi. Semua filter tersimpan di URL | P1 ✅ |
+| Ekspor | Unduh XLSX (exceljs, server) dan CSV ramah Excel Indonesia (pemisah `;`, BOM UTF-8) per periode atau semua data; sel teks diamankan dari CSV/formula injection. Juga berfungsi sebagai **backup manual** | P1 ✅ |
+| Awal bulan custom | Siklus bulan mulai tanggal gajian (mis. tgl 25), bukan selalu tgl 1; diatur di Lainnya → Profil & periode | P1 ✅ |
+| PWA | Bisa di-install ke home screen: ikon PNG 192/512 + maskable + apple-touch-icon, shortcut "Catat transaksi" | P1 ✅ |
 | Transaksi rutin | Aturan berulang (harian/mingguan/bulanan) yang membuat transaksi otomatis | P2 |
 | Input cepat AI | Teks bebas → nominal, kategori, dompet terisi; scan struk | P2 |
 | Laporan tahunan | Perbandingan 12 bulan, rata-rata pengeluaran per kategori | P2 |
