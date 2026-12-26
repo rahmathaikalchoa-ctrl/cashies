@@ -1,5 +1,5 @@
 import { formatRupiah } from "@/lib/money";
-import type { MonthlySummary } from "@/types/database";
+import type { MonthlySummary } from "@/types/domain";
 
 /** Kartu masuk / keluar / selisih. Selalu pakai label + tanda, tidak hanya warna. */
 export function SummaryCards({ summary }: { summary: MonthlySummary }) {

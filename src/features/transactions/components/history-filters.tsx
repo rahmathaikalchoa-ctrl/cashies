@@ -31,12 +31,34 @@ export function HistoryFilters({
   const [pending, startTransition] = useTransition();
   const [q, setQ] = useState(base.q ?? "");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Filter yang sedang diminta (termasuk yang belum dikonfirmasi server). Pencarian yang tertunda
+  // (debounce) digabung ke sini, jadi tidak menimpa filter yang diklik sesudahnya.
+  const intended = useRef(base);
+  // Nilai q yang terakhir kita kirim ke URL, untuk membedakan perubahan dari luar (tombol Back)
+  const [sentQ, setSentQ] = useState(base.q ?? "");
+  const [seenBaseQ, setSeenBaseQ] = useState(base.q ?? "");
 
-  const go = (changes: Record<string, string | null>) =>
-    // Ganti filter → kembali ke halaman pertama (n dihapus)
-    startTransition(() => router.replace(filterHref(base, { ...changes, n: null }), { scroll: false }));
-
+  // Setelah semua navigasi selesai, URL (base) kembali jadi sumber kebenaran
+  useEffect(() => {
+    if (!pending) intended.current = base;
+  }, [base, pending]);
   useEffect(() => () => clearTimeout(timer.current), []);
+
+  // URL berubah dari luar (Back/Forward, link) → samakan isi kolom cari
+  if ((base.q ?? "") !== seenBaseQ) {
+    setSeenBaseQ(base.q ?? "");
+    if ((base.q ?? "") !== sentQ) {
+      setSentQ(base.q ?? "");
+      setQ(base.q ?? "");
+    }
+  }
+
+  const go = (changes: Record<string, string | null>) => {
+    if ("q" in changes) setSentQ(changes.q ?? "");
+    intended.current = { ...intended.current, ...Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v ?? undefined])) };
+    // Ganti filter → kembali ke halaman pertama (n dihapus)
+    startTransition(() => router.replace(filterHref(intended.current, { n: null }), { scroll: false }));
+  };
 
   function onSearch(value: string) {
     setQ(value);
@@ -68,7 +90,7 @@ export function HistoryFilters({
           placeholder="Cari catatan atau kategori…"
           aria-label="Cari transaksi"
           maxLength={60}
-          className="h-11 w-full rounded-full border bg-background pr-10 pl-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="h-11 w-full rounded-full border bg-background pr-10 pl-9 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-search-cancel-button]:appearance-none"
         />
         {q && (
           <button
@@ -135,7 +157,10 @@ export function HistoryFilters({
         <button
           type="button"
           onClick={() => {
+            clearTimeout(timer.current);
             setQ("");
+            setSentQ("");
+            intended.current = { p: base.p };
             startTransition(() => router.replace(filterHref({ p: base.p }, {}), { scroll: false }));
           }}
           className="self-start text-sm font-medium underline-offset-4 hover:underline"

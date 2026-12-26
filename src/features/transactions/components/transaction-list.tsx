@@ -8,10 +8,12 @@ export function TransactionList({
   transactions,
   lookups,
   today,
+  from,
 }: {
   transactions: Transaction[];
   lookups: Lookups;
   today: string;
+  from?: string;
 }) {
   const groups = new Map<string, Transaction[]>();
   for (const t of transactions) groups.set(t.occurredAt, [...(groups.get(t.occurredAt) ?? []), t]);
@@ -32,7 +34,7 @@ export function TransactionList({
             <ul className="divide-y">
               {txs.map((t) => (
                 <li key={t.id}>
-                  <TransactionItem tx={t} lookups={lookups} />
+                  <TransactionItem tx={t} lookups={lookups} from={from} />
                 </li>
               ))}
             </ul>

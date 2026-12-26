@@ -1,11 +1,12 @@
 import "server-only";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { DEMO_COOKIE, DEMO_USER_ID, isDemoMode } from "@/lib/demo";
 import { createClient } from "@/lib/supabase/server";
 
 /** Profil user yang login; redirect ke /login bila sesi tidak ada. */
-export async function getProfile() {
+async function getProfileUncached() {
   if (isDemoMode()) {
     if ((await cookies()).get(DEMO_COOKIE)?.value !== "1") redirect("/login");
     return { id: DEMO_USER_ID, displayName: "Demo", monthStartDay: 1 };
@@ -28,3 +29,6 @@ export async function getProfile() {
     monthStartDay: data?.month_start_day ?? 1,
   };
 }
+
+/** Di-dedupe per request: dipanggil banyak komponen di satu halaman, query-nya cukup sekali. */
+export const getProfile = cache(getProfileUncached);

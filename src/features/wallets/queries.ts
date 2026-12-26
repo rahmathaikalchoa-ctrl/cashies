@@ -1,11 +1,12 @@
 import "server-only";
+import { cache } from "react";
 import { requireDemoSession, requireUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo";
 import { demoWallets } from "@/lib/demo-data";
 import type { Wallet } from "@/types/domain";
 
 /** Semua dompet user beserta saldo berjalan (dihitung di database). */
-export async function listWallets(): Promise<Wallet[]> {
+async function listWalletsUncached(): Promise<Wallet[]> {
   if (isDemoMode()) {
     await requireDemoSession();
     return demoWallets();
@@ -31,3 +32,6 @@ export async function listWallets(): Promise<Wallet[]> {
     balance: balances.get(w.id) ?? Number(w.initial_balance),
   }));
 }
+
+/** Di-dedupe per request: dipanggil banyak komponen di satu halaman, query-nya cukup sekali. */
+export const listWallets = cache(listWalletsUncached);

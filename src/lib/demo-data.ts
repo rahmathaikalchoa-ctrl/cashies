@@ -1,7 +1,7 @@
 import "server-only";
 import { getPeriodRange, todayJakarta, type ISODate, type Period } from "@/lib/period";
 import type { Category, Transaction, Wallet } from "@/types/domain";
-import type { MonthlySummary } from "@/types/database";
+import type { MonthlySummary } from "@/types/domain";
 
 /**
  * Data contoh untuk mode demo (read-only). Tanggal dihitung relatif terhadap hari ini (WIB).

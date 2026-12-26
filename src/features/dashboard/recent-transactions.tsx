@@ -25,7 +25,7 @@ export async function RecentTransactions() {
         <ul className="divide-y">
           {txs.map((t) => (
             <li key={t.id}>
-              <TransactionItem tx={t} lookups={lookups} />
+              <TransactionItem tx={t} lookups={lookups} from="/dashboard" />
             </li>
           ))}
         </ul>

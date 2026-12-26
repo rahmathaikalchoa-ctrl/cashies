@@ -2,7 +2,7 @@ import Link from "next/link";
 import { listCategories } from "@/features/categories/queries";
 import { EntityIcon } from "@/lib/icons";
 import { formatRupiah } from "@/lib/money";
-import type { MonthlySummary } from "@/types/database";
+import type { MonthlySummary } from "@/types/domain";
 import { listBudgets } from "../queries";
 import { budgetStatus } from "../status";
 import { BudgetProgress } from "./budget-progress";

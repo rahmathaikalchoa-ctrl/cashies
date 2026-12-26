@@ -14,7 +14,16 @@ export function makeLookups(wallets: Wallet[], categories: Category[]): Lookups 
 }
 
 /** Satu baris transaksi. Masuk/keluar dibedakan dengan tanda +/− dan label, bukan hanya warna. */
-export function TransactionItem({ tx, lookups }: { tx: Transaction; lookups: Lookups }) {
+export function TransactionItem({
+  tx,
+  lookups,
+  from,
+}: {
+  tx: Transaction;
+  lookups: Lookups;
+  /** Halaman asal (dengan filternya) untuk kembali setelah edit/hapus. */
+  from?: string;
+}) {
   const wallet = lookups.wallets.get(tx.walletId);
   const toWallet = tx.toWalletId ? lookups.wallets.get(tx.toWalletId) : undefined;
   const category = tx.categoryId ? lookups.categories.get(tx.categoryId) : undefined;
@@ -34,7 +43,7 @@ export function TransactionItem({ tx, lookups }: { tx: Transaction; lookups: Loo
   const typeLabel = tx.type === "income" ? "Pemasukan" : tx.type === "expense" ? "Pengeluaran" : "Transfer";
 
   return (
-    <Link href={`/transaksi/${tx.id}`} className="flex min-h-14 items-center gap-3 py-2 hover:bg-muted/50">
+    <Link href={from ? `/transaksi/${tx.id}?from=${encodeURIComponent(from)}` : `/transaksi/${tx.id}`} className="flex min-h-14 items-center gap-3 py-2 hover:bg-muted/50">
       {tx.type === "transfer" ? (
         <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-muted">
           <ArrowLeftRight className="size-4.5" />

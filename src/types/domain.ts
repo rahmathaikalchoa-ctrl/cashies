@@ -42,3 +42,12 @@ export const WALLET_TYPE_LABEL: Record<WalletType, string> = {
   bank: "Bank",
   ewallet: "E-wallet",
 };
+
+/** Hasil RPC get_monthly_summary (jsonb). Disimpan di sini, bukan di database.ts yang di-generate ulang oleh `npm run db:types`. */
+export type MonthlySummary = {
+  income: number;
+  expense: number;
+  net: number;
+  byCategory: { categoryId: string; name: string; icon: string | null; color: string | null; total: number }[];
+  daily: { date: string; income: number; expense: number }[];
+};

@@ -9,7 +9,7 @@ import { getProfile } from "@/features/profile/queries";
 import { HistoryFilters } from "@/features/transactions/components/history-filters";
 import { makeLookups } from "@/features/transactions/components/transaction-item";
 import { TransactionList } from "@/features/transactions/components/transaction-list";
-import { filterHref, hasActiveFilters, PAGE_SIZE, parseFilters } from "@/features/transactions/filters";
+import { filterHref, hasActiveFilters, MAX_LIMIT, PAGE_SIZE, parseFilters } from "@/features/transactions/filters";
 import { searchTransactions } from "@/features/transactions/queries";
 import { listWallets } from "@/features/wallets/queries";
 import { formatRupiah } from "@/lib/money";
@@ -121,10 +121,20 @@ async function History({ searchParams }: { searchParams: PageProps<"/transaksi">
           )}
         </div>
       ) : (
-        <TransactionList transactions={items} lookups={makeLookups(wallets, categories)} today={today} />
+        <TransactionList
+          transactions={items}
+          lookups={makeLookups(wallets, categories)}
+          today={today}
+          from={filterHref(base, { n: filters.limit > PAGE_SIZE ? String(filters.limit) : null })}
+        />
       )}
 
-      {hasMore && (
+      {hasMore && filters.limit >= MAX_LIMIT && (
+        <p className="text-center text-sm text-muted-foreground">
+          Sudah menampilkan {MAX_LIMIT} transaksi. Persempit dengan filter atau kata kunci untuk melihat sisanya.
+        </p>
+      )}
+      {hasMore && filters.limit < MAX_LIMIT && (
         <Link
           href={filterHref(base, { n: String(filters.limit + PAGE_SIZE) })}
           scroll={false}

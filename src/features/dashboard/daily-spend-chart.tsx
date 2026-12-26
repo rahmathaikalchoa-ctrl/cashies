@@ -1,7 +1,7 @@
 import { formatDayHeader } from "@/lib/format-date";
 import { formatRupiah } from "@/lib/money";
 import { getPeriodRange, type ISODate, type Period } from "@/lib/period";
-import type { MonthlySummary } from "@/types/database";
+import type { MonthlySummary } from "@/types/domain";
 
 function eachDay(start: string, end: string): string[] {
   const days: string[] = [];

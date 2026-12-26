@@ -3,7 +3,7 @@ import { isDemoMode } from "@/lib/demo";
 import { demoMonthlySummary } from "@/lib/demo-data";
 import { requireDemoSession, requireUser } from "@/lib/auth";
 import { getPeriodRange, type Period } from "@/lib/period";
-import type { MonthlySummary } from "@/types/database";
+import type { MonthlySummary } from "@/types/domain";
 
 const EMPTY: MonthlySummary = { income: 0, expense: 0, net: 0, byCategory: [], daily: [] };
 

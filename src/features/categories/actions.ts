@@ -20,11 +20,12 @@ export async function upsertCategory(input: CategoryInput): Promise<ActionResult
     // Jenis kategori tidak boleh diubah bila sudah dipakai (akan bentrok dengan tipe transaksi)
     const { data: current } = await supabase.from("categories").select("kind").eq("id", id).maybeSingle();
     if (current && current.kind !== row.kind) {
-      const { count } = await supabase
-        .from("transactions")
-        .select("id", { count: "exact", head: true })
-        .eq("category_id", id);
-      if (count) return fail("Jenis kategori tidak bisa diubah karena sudah dipakai transaksi.");
+      const [{ count: used }, { count: budgeted }] = await Promise.all([
+        supabase.from("transactions").select("id", { count: "exact", head: true }).eq("category_id", id),
+        supabase.from("budgets").select("id", { count: "exact", head: true }).eq("category_id", id),
+      ]);
+      if (used) return fail("Jenis kategori tidak bisa diubah karena sudah dipakai transaksi.");
+      if (budgeted) return fail("Hapus dulu anggaran kategori ini sebelum mengubah jenisnya.");
     }
   }
 

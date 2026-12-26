@@ -1,11 +1,12 @@
 import "server-only";
+import { cache } from "react";
 import { requireDemoSession, requireUser } from "@/lib/auth";
 import { isDemoMode } from "@/lib/demo";
 import { demoCategories } from "@/lib/demo-data";
 import { toCategory } from "@/lib/mappers";
 import type { Category } from "@/types/domain";
 
-export async function listCategories(): Promise<Category[]> {
+async function listCategoriesUncached(): Promise<Category[]> {
   if (isDemoMode()) {
     await requireDemoSession();
     return demoCategories();
@@ -20,3 +21,6 @@ export async function listCategories(): Promise<Category[]> {
   if (error) throw new Error(`Gagal memuat kategori: ${error.message}`);
   return (data ?? []).map(toCategory);
 }
+
+/** Di-dedupe per request: dipanggil banyak komponen di satu halaman, query-nya cukup sekali. */
+export const listCategories = cache(listCategoriesUncached);

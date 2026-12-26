@@ -1,6 +1,6 @@
 import { EntityIcon } from "@/lib/icons";
 import { formatRupiah } from "@/lib/money";
-import type { MonthlySummary } from "@/types/database";
+import type { MonthlySummary } from "@/types/domain";
 
 const MAX_ROWS = 6;
 

@@ -390,11 +390,3 @@ export const Constants = {
     },
   },
 } as const
-
-export type MonthlySummary = {
-  income: number;
-  expense: number;
-  net: number;
-  byCategory: { categoryId: string; name: string; icon: string | null; color: string | null; total: number }[];
-  daily: { date: string; income: number; expense: number }[];
-};
