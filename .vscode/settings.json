@@ -1,0 +1,7 @@
+{
+  // Ctrl+Shift+S (keybinding global): simpan semua → stage semua → commit.
+  // Setelah commit berhasil, VS Code langsung push ke GitHub.
+  "git.postCommitCommand": "push",
+  // Commit hanya atas nama kamu, tanpa co-author AI.
+  "git.addAICoAuthor": "off"
+}
