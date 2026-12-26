@@ -14,7 +14,7 @@
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:push": "supabase db push",
+    "db:push": "supabase db push --remote",
     "db:types": "supabase gen types typescript --linked --schema public > src/types/database.ts",
     "db:types:local": "supabase gen types typescript --local --schema public > src/types/database.ts",
     "user:create": "node --env-file=.env.local scripts/create-user.mjs"

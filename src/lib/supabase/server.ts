@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { getSupabaseEnv } from "@/lib/env";
 import type { Database } from "@/types/database";
@@ -7,6 +8,9 @@ import type { Database } from "@/types/database";
 /** Klien Supabase untuk Server Component, Server Action, dan Route Handler (tunduk RLS). */
 export async function createClient() {
   const cookieStore = await cookies();
+  // Supabase Auth memeriksa masa berlaku sesi dengan Date.now(): pastikan itu dihitung
+  // per request, bukan saat prerender (cacheComponents).
+  await io();
   const { url, key } = getSupabaseEnv();
 
   return createServerClient<Database>(url, key, {
