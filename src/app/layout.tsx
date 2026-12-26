@@ -10,6 +10,7 @@ export const metadata: Metadata = {
   description: "Catat pemasukan dan pengeluaran pribadi, lihat ringkasan bulanan.",
   applicationName: "Cashies",
   appleWebApp: { capable: true, title: "Cashies", statusBarStyle: "default" },
+  icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {

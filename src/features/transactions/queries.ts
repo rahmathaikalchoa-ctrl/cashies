@@ -84,3 +84,31 @@ export async function getFormHints(): Promise<{ lastWalletId: string | null; cat
   for (const t of recent) if (t.categoryId) categoryUsage[t.categoryId] = (categoryUsage[t.categoryId] ?? 0) + 1;
   return { lastWalletId: recent[0]?.walletId ?? null, categoryUsage };
 }
+
+const EXPORT_BATCH = 1000; // batas baris per permintaan PostgREST
+
+/**
+ * Semua transaksi untuk ekspor/backup, opsional dibatasi rentang tanggal.
+ * Diambil bertahap per 1000 baris supaya tidak terpotong batas PostgREST.
+ */
+export async function listTransactionsForExport(range?: { start: string; end: string }): Promise<Transaction[]> {
+  if (isDemoMode()) {
+    await requireDemoSession();
+    const all = demoTransactions();
+    return range ? all.filter((t) => t.occurredAt >= range.start && t.occurredAt <= range.end) : all;
+  }
+  const { supabase } = await requireUser();
+  const out: Transaction[] = [];
+  for (let from = 0; ; from += EXPORT_BATCH) {
+    let q = supabase.from("transactions").select("*");
+    if (range) q = q.gte("occurred_at", range.start).lte("occurred_at", range.end);
+    const { data, error } = await q
+      .order("occurred_at", { ascending: true })
+      .order("created_at", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + EXPORT_BATCH - 1);
+    if (error) throw new Error(`Gagal memuat transaksi: ${error.message}`);
+    out.push(...(data ?? []).map(toTransaction));
+    if (!data || data.length < EXPORT_BATCH) return out;
+  }
+}
