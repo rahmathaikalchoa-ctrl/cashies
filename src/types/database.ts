@@ -1,172 +1,399 @@
-// Ditulis manual mengikuti format `supabase gen types typescript`.
-// Setelah proyek Supabase terhubung, timpa dengan: npm run db:types
-
-export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
-
-type Timestamps = { created_at: string; updated_at: string };
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "17.2"
+  }
   public: {
     Tables: {
-      profiles: {
-        Row: { id: string; display_name: string | null; month_start_day: number } & Timestamps;
-        Insert: { id: string; display_name?: string | null; month_start_day?: number } & Partial<Timestamps>;
-        Update: { display_name?: string | null; month_start_day?: number } & Partial<Timestamps>;
-        Relationships: [];
-      };
-      wallets: {
-        Row: {
-          id: string;
-          user_id: string;
-          name: string;
-          type: Database["public"]["Enums"]["wallet_type"];
-          initial_balance: number;
-          icon: string | null;
-          color: string | null;
-          is_archived: boolean;
-        } & Timestamps;
-        Insert: {
-          id?: string;
-          user_id: string;
-          name: string;
-          type?: Database["public"]["Enums"]["wallet_type"];
-          initial_balance?: number;
-          icon?: string | null;
-          color?: string | null;
-          is_archived?: boolean;
-        } & Partial<Timestamps>;
-        Update: Partial<Database["public"]["Tables"]["wallets"]["Insert"]>;
-        Relationships: [];
-      };
-      categories: {
-        Row: {
-          id: string;
-          user_id: string;
-          name: string;
-          kind: Database["public"]["Enums"]["category_kind"];
-          icon: string | null;
-          color: string | null;
-          is_archived: boolean;
-          is_system: boolean;
-        } & Timestamps;
-        Insert: {
-          id?: string;
-          user_id: string;
-          name: string;
-          kind: Database["public"]["Enums"]["category_kind"];
-          icon?: string | null;
-          color?: string | null;
-          is_archived?: boolean;
-          is_system?: boolean;
-        } & Partial<Timestamps>;
-        Update: Partial<Database["public"]["Tables"]["categories"]["Insert"]>;
-        Relationships: [];
-      };
-      transactions: {
-        Row: {
-          id: string;
-          user_id: string;
-          type: Database["public"]["Enums"]["tx_type"];
-          amount: number;
-          wallet_id: string;
-          to_wallet_id: string | null;
-          category_id: string | null;
-          occurred_at: string;
-          note: string | null;
-        } & Timestamps;
-        Insert: {
-          id?: string;
-          user_id: string;
-          type: Database["public"]["Enums"]["tx_type"];
-          amount: number;
-          wallet_id: string;
-          to_wallet_id?: string | null;
-          category_id?: string | null;
-          occurred_at?: string;
-          note?: string | null;
-        } & Partial<Timestamps>;
-        Update: Partial<Database["public"]["Tables"]["transactions"]["Insert"]>;
-        Relationships: [
-          {
-            foreignKeyName: "transactions_wallet_id_user_id_fkey";
-            columns: ["wallet_id", "user_id"];
-            isOneToOne: false;
-            referencedRelation: "wallets";
-            referencedColumns: ["id", "user_id"];
-          },
-          {
-            foreignKeyName: "transactions_to_wallet_id_user_id_fkey";
-            columns: ["to_wallet_id", "user_id"];
-            isOneToOne: false;
-            referencedRelation: "wallets";
-            referencedColumns: ["id", "user_id"];
-          },
-          {
-            foreignKeyName: "transactions_category_id_user_id_fkey";
-            columns: ["category_id", "user_id"];
-            isOneToOne: false;
-            referencedRelation: "categories";
-            referencedColumns: ["id", "user_id"];
-          },
-        ];
-      };
       budgets: {
         Row: {
-          id: string;
-          user_id: string;
-          category_id: string;
-          category_kind: Database["public"]["Enums"]["category_kind"];
-          period: string;
-          amount: number;
-        } & Timestamps;
+          amount: number
+          category_id: string
+          category_kind: Database["public"]["Enums"]["category_kind"]
+          created_at: string
+          id: string
+          period: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
         Insert: {
-          id?: string;
-          user_id: string;
-          category_id: string;
-          category_kind?: Database["public"]["Enums"]["category_kind"];
-          period: string;
-          amount: number;
-        } & Partial<Timestamps>;
-        Update: Partial<Database["public"]["Tables"]["budgets"]["Insert"]>;
-        Relationships: [];
-      };
-    };
-    Views: { [_ in never]: never };
+          amount: number
+          category_id: string
+          category_kind?: Database["public"]["Enums"]["category_kind"]
+          created_at?: string
+          id?: string
+          period: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string
+          category_kind?: Database["public"]["Enums"]["category_kind"]
+          created_at?: string
+          id?: string
+          period?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "budgets_category_id_category_kind_fkey"
+            columns: ["category_id", "category_kind"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "kind"]
+          },
+          {
+            foreignKeyName: "budgets_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      categories: {
+        Row: {
+          color: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          is_archived: boolean
+          is_system: boolean
+          kind: Database["public"]["Enums"]["category_kind"]
+          name: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          is_archived?: boolean
+          is_system?: boolean
+          kind: Database["public"]["Enums"]["category_kind"]
+          name: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          is_archived?: boolean
+          is_system?: boolean
+          kind?: Database["public"]["Enums"]["category_kind"]
+          name?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          created_at: string
+          display_name: string | null
+          id: string
+          month_start_day: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          display_name?: string | null
+          id: string
+          month_start_day?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          month_start_day?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          category_id: string | null
+          created_at: string
+          id: string
+          note: string | null
+          occurred_at: string
+          to_wallet_id: string | null
+          type: Database["public"]["Enums"]["tx_type"]
+          updated_at: string
+          user_id: string
+          wallet_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          occurred_at?: string
+          to_wallet_id?: string | null
+          type: Database["public"]["Enums"]["tx_type"]
+          updated_at?: string
+          user_id: string
+          wallet_id: string
+        }
+        Update: {
+          amount?: number
+          category_id?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          occurred_at?: string
+          to_wallet_id?: string | null
+          type?: Database["public"]["Enums"]["tx_type"]
+          updated_at?: string
+          user_id?: string
+          wallet_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_category_id_user_id_fkey"
+            columns: ["category_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_to_wallet_id_user_id_fkey"
+            columns: ["to_wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "transactions_wallet_id_user_id_fkey"
+            columns: ["wallet_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "wallets"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      wallets: {
+        Row: {
+          color: string | null
+          created_at: string
+          icon: string | null
+          id: string
+          initial_balance: number
+          is_archived: boolean
+          name: string
+          type: Database["public"]["Enums"]["wallet_type"]
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          initial_balance?: number
+          is_archived?: boolean
+          name: string
+          type?: Database["public"]["Enums"]["wallet_type"]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          color?: string | null
+          created_at?: string
+          icon?: string | null
+          id?: string
+          initial_balance?: number
+          is_archived?: boolean
+          name?: string
+          type?: Database["public"]["Enums"]["wallet_type"]
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
     Functions: {
-      get_wallet_balances: {
-        Args: Record<PropertyKey, never>;
-        Returns: {
-          wallet_id: string;
-          name: string;
-          type: Database["public"]["Enums"]["wallet_type"];
-          icon: string | null;
-          color: string | null;
-          is_archived: boolean;
-          balance: number;
-        }[];
-      };
       get_monthly_summary: {
-        Args: { p_start: string; p_end: string };
-        Returns: Json;
-      };
-      today_jakarta: { Args: Record<PropertyKey, never>; Returns: string };
-    };
+        Args: { p_end: string; p_start: string }
+        Returns: Json
+      }
+      get_wallet_balances: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          balance: number
+          color: string
+          icon: string
+          is_archived: boolean
+          name: string
+          type: Database["public"]["Enums"]["wallet_type"]
+          wallet_id: string
+        }[]
+      }
+      today_jakarta: { Args: Record<PropertyKey, never>; Returns: string }
+    }
     Enums: {
-      tx_type: "income" | "expense" | "transfer";
-      category_kind: "income" | "expense";
-      wallet_type: "cash" | "bank" | "ewallet";
-    };
-    CompositeTypes: { [_ in never]: never };
-  };
-};
+      category_kind: "income" | "expense"
+      tx_type: "income" | "expense" | "transfer"
+      wallet_type: "cash" | "bank" | "ewallet"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
 
-type PublicSchema = Database["public"];
-export type Tables<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Row"];
-export type TablesInsert<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Insert"];
-export type TablesUpdate<T extends keyof PublicSchema["Tables"]> = PublicSchema["Tables"][T]["Update"];
-export type Enums<T extends keyof PublicSchema["Enums"]> = PublicSchema["Enums"][T];
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
 
-/** Bentuk JSON dari get_monthly_summary */
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      category_kind: ["income", "expense"],
+      tx_type: ["income", "expense", "transfer"],
+      wallet_type: ["cash", "bank", "ewallet"],
+    },
+  },
+} as const
+
 export type MonthlySummary = {
   income: number;
   expense: number;

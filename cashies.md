@@ -12,7 +12,7 @@ Cashies adalah web app mobile-first untuk mencatat pemasukan dan pengeluaran pri
 
 **Solusi.** Input transaksi dalam hitungan detik dari HP, dan dashboard bulanan yang langsung menjawab "bulan ini aku boros di mana?".
 
-**Target pengguna.** Fase 1: satu pengguna (pemilik proyek) sebagai dogfooding. Fase 2: dibuka untuk pengguna umum di Indonesia (mahasiswa, pekerja muda) dengan akun masing-masing.
+**Target pengguna.** Satu pengguna (pemilik proyek). Pendaftaran umum ditutup (keputusan 27 Des 2026); akun dibuat lewat `npm run user:create`. Skema tetap multi-user (RLS + FK komposit), jadi pendaftaran bisa dibuka nanti dengan `NEXT_PUBLIC_ENABLE_SIGNUP=true` + SMTP sendiri.
 
 **Mata uang & bahasa.** Rupiah (IDR) saja, tanpa desimal; UI berbahasa Indonesia.
 
@@ -66,9 +66,9 @@ MVP (P0) cukup enam modul: akun, dompet, kategori, transaksi, dashboard bulanan,
 | Transaksi | Tipe: pemasukan, pengeluaran, transfer; field: nominal, tanggal, dompet, kategori, catatan; edit & hapus | P0 |
 | Dashboard bulanan | Kartu total masuk, keluar, selisih; saldo semua dompet; bar horizontal pengeluaran per kategori (terbesar dulu, maks. 6 + "Lainnya"; menggantikan donut karena lebih mudah dibandingkan); grafik pengeluaran harian + garis rata-rata; 5 transaksi terakhir | P0 |
 | Periode | Pemilih bulan (‹ Nov 2026 ›); semua angka mengikuti bulan terpilih | P0 |
-| Anggaran | Batas per kategori per bulan; progress bar; warna kuning ≥ 80%, merah ≥ 100% | P1 |
+| Anggaran | Batas per kategori yang **berlaku terus tiap periode sampai diubah** (tidak perlu diisi ulang tiap bulan); progress bar periode berjalan; kuning ≥ 80%, merah ≥ 100% (selalu dengan label/persen, bukan warna saja) | P1 |
 | Riwayat & filter | Daftar transaksi dikelompokkan per tanggal; filter tipe/kategori/dompet; pencarian catatan | P1 |
-| Ekspor | Unduh CSV/XLSX per bulan | P1 |
+| Ekspor | Unduh XLSX (exceljs, server) dan CSV ramah Excel Indonesia (pemisah `;`, BOM UTF-8) per periode atau semua data; sel teks diamankan dari CSV/formula injection. Juga berfungsi sebagai **backup manual** | P1 |
 | Awal bulan custom | Siklus bulan mulai tanggal gajian (mis. tgl 25), bukan selalu tgl 1 | P1 |
 | PWA | Bisa di-install ke home screen, ikon & splash | P1 |
 | Transaksi rutin | Aturan berulang (harian/mingguan/bulanan) yang membuat transaksi otomatis | P2 |
@@ -96,7 +96,7 @@ MVP (P0) cukup enam modul: akun, dompet, kategori, transaksi, dashboard bulanan,
 | Mobile-first | Didesain untuk lebar 360–430 px dulu; bottom navigation; tombol tambah (FAB) selalu terlihat; target sentuh ≥ 44 px |
 | Aksesibilitas | Kontras warna AA; jangan hanya mengandalkan warna merah/hijau untuk masuk/keluar (pakai tanda +/− dan label) |
 | Format | Rupiah dengan pemisah titik (Rp1.250.000); tanggal format Indonesia; zona waktu Asia/Jakarta |
-| Keandalan | Backup database harian (bawaan penyedia); validasi input di client dan server |
+| Keandalan | Supabase free tier **tidak punya backup otomatis**: backup lewat ekspor manual dari Pengaturan (disarankan tiap akhir bulan); validasi input di client dan server |
 | Kualitas kode | TypeScript strict; validasi skema dengan Zod; unit test untuk perhitungan saldo & ringkasan |
 
 ## 6. Alur pengguna & sitemap
@@ -130,7 +130,7 @@ Dashboard adalah pusat: setiap login berakhir di sana, dan form transaksi dibuka
 | `/dompet` | Dompet | Daftar dompet + saldo, tambah/arsip | P0 |
 | `/kategori` | Kategori | Kelola kategori masuk & keluar | P0 |
 | `/anggaran` | Anggaran | Batas per kategori, progress bulan berjalan | P1 |
-| `/pengaturan` | Pengaturan | Profil, awal bulan, ekspor data, hapus akun | P1 |
+| `/pengaturan` | Pengaturan | Nama tampilan, awal bulan, ekspor/backup data. Reset password lewat `npm run user:password` (akun username tidak punya email asli); hapus akun ditunda selama app dipakai sendiri | P1 |
 
 ## 7. Model data
 
@@ -144,7 +144,7 @@ Lima tabel inti di PostgreSQL; semua punya `user_id` untuk RLS, dan uang disimpa
 | `wallets` | `id`, `user_id`, `name`, `type` (cash/bank/ewallet), `initial_balance`, `icon`, `color`, `is_archived` | Saldo berjalan dihitung, tidak disimpan |
 | `categories` | `id`, `user_id`, `name`, `kind` (income/expense), `icon`, `color`, `is_archived`, `is_system` | Kategori default + 2 kategori sistem "Penyesuaian Saldo" dibuat trigger `handle_new_user` saat daftar (juga dompet "Tunai") |
 | `transactions` | `id`, `user_id`, `type` (income/expense/transfer), `amount`, `wallet_id`, `to_wallet_id`, `category_id`, `occurred_at` (date), `note`, `created_at`, `updated_at` | `to_wallet_id` wajib jika transfer; `category_id` wajib jika bukan transfer |
-| `budgets` | `id`, `user_id`, `category_id`, `period` (YYYY-MM), `amount` | Unique (`user_id`, `category_id`, `period`); hanya kategori expense; `period` mengikuti aturan bisnis no. 8 |
+| `budgets` | `id`, `user_id`, `category_id`, `amount` | Satu anggaran per kategori (unique `user_id`, `category_id`), berlaku untuk setiap periode sampai diubah/dihapus; hanya kategori expense. Kolom `period` di migrasi awal akan dihapus lewat migrasi Fase 2 (tabel masih kosong) |
 | `recurring_rules` (P2) | `id`, `user_id`, template transaksi, `frequency`, `next_run_at` | Dijalankan oleh cron harian |
 
 Contoh DDL tabel inti:

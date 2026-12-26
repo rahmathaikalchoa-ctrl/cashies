@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { fail, type ActionResult } from "@/lib/action-result";
 import { checkDemoLogin, DEMO_COOKIE, isDemoMode } from "@/lib/demo";
+import { getAuthFeatures } from "@/lib/env";
 import { getSiteUrl } from "@/lib/site-url";
 import { createClient } from "@/lib/supabase/server";
 import { toLoginEmail } from "@/lib/username";
@@ -67,6 +68,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fail("Periksa kembali isian", z.flattenError(parsed.error).fieldErrors);
   if (isDemoMode()) return fail(DEMO_ONLY);
+  if (!getAuthFeatures().signup) return fail("Pendaftaran akun baru sedang ditutup.");
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -88,6 +90,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
 
 export async function loginWithGoogle() {
   if (isDemoMode()) redirect("/login?error=demo");
+  if (!getAuthFeatures().google) redirect("/login?error=oauth");
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",

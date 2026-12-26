@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState } from "react";
+import { Suspense, useActionState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { login, loginWithGoogle, register, type AuthState } from "../actions";
+import { AuthErrorNotice } from "./auth-error-notice";
 
 type Mode = "login" | "register";
 
@@ -14,7 +15,19 @@ function FieldError({ errors }: { errors?: string[] }) {
   return <p className="text-sm text-destructive">{errors[0]}</p>;
 }
 
-export function AuthForm({ mode, demo = false }: { mode: Mode; demo?: boolean }) {
+export function AuthForm({
+  mode,
+  demo = false,
+  signup = false,
+  google = false,
+}: {
+  mode: Mode;
+  demo?: boolean;
+  /** Tampilkan link Daftar (pendaftaran umum dibuka). */
+  signup?: boolean;
+  /** Tampilkan tombol login Google (provider sudah disetel). */
+  google?: boolean;
+}) {
   const [state, formAction, pending] = useActionState<AuthState, FormData>(
     mode === "login" ? login : register,
     null,
@@ -30,6 +43,9 @@ export function AuthForm({ mode, demo = false }: { mode: Mode; demo?: boolean })
           <p className="mt-1 text-xs">Data yang tampil adalah contoh dan tidak tersimpan.</p>
         </div>
       )}
+      <Suspense fallback={null}>
+        <AuthErrorNotice />
+      </Suspense>
       <form action={formAction} className="flex flex-col gap-4">
         {mode === "register" && (
           <div className="flex flex-col gap-2">
@@ -66,23 +82,29 @@ export function AuthForm({ mode, demo = false }: { mode: Mode; demo?: boolean })
         </Button>
       </form>
 
-      <div className="flex items-center gap-3 text-xs text-muted-foreground">
-        <span className="h-px flex-1 bg-border" /> atau <span className="h-px flex-1 bg-border" />
-      </div>
+      {google && (
+        <>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <span className="h-px flex-1 bg-border" /> atau <span className="h-px flex-1 bg-border" />
+          </div>
 
-      <form action={loginWithGoogle}>
-        <Button type="submit" variant="outline" size="lg" className="h-11 w-full">
-          Lanjut dengan Google
-        </Button>
-      </form>
+          <form action={loginWithGoogle}>
+            <Button type="submit" variant="outline" size="lg" className="h-11 w-full">
+              Lanjut dengan Google
+            </Button>
+          </form>
+        </>
+      )}
 
-      <p className="text-center text-sm text-muted-foreground">
-        {mode === "login" ? (
-          <>Belum punya akun? <Link href="/register" className="font-medium text-foreground underline">Daftar</Link></>
-        ) : (
-          <>Sudah punya akun? <Link href="/login" className="font-medium text-foreground underline">Masuk</Link></>
-        )}
-      </p>
+      {(mode === "register" || signup) && (
+        <p className="text-center text-sm text-muted-foreground">
+          {mode === "login" ? (
+            <>Belum punya akun? <Link href="/register" className="font-medium text-foreground underline">Daftar</Link></>
+          ) : (
+            <>Sudah punya akun? <Link href="/login" className="font-medium text-foreground underline">Masuk</Link></>
+          )}
+        </p>
+      )}
     </div>
   );
 }

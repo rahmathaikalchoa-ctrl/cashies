@@ -14,3 +14,15 @@ export function getSupabaseEnv() {
   }
   return { url, key };
 }
+
+/**
+ * Fitur auth opsional, default MATI. Aktifkan lewat env (juga di Vercel):
+ *  - NEXT_PUBLIC_ENABLE_SIGNUP=true        → halaman Daftar terbuka (butuh SMTP sendiri di Supabase)
+ *  - NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN=true  → tombol "Lanjut dengan Google" (aktifkan provider di Supabase dulu)
+ */
+export function getAuthFeatures() {
+  return {
+    signup: process.env.NEXT_PUBLIC_ENABLE_SIGNUP === "true",
+    google: process.env.NEXT_PUBLIC_ENABLE_GOOGLE_LOGIN === "true",
+  };
+}
