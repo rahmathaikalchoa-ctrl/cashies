@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isoDate } from "@/features/transactions/schema";
 import { MAX_AMOUNT } from "@/lib/money";
 
 export const walletSchema = z.object({
@@ -14,5 +15,5 @@ export type WalletInput = z.input<typeof walletSchema>;
 export const adjustBalanceSchema = z.object({
   walletId: z.string().min(1),
   targetBalance: z.number().int().min(-MAX_AMOUNT).max(MAX_AMOUNT),
-  occurredAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  occurredAt: isoDate,
 });

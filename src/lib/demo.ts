@@ -4,7 +4,9 @@
  * (DEMO_USERNAME / DEMO_PASSWORD), sesi disimpan di cookie, dan data berasal
  * dari contoh di src/lib/demo-data.ts.
  *
- * Tidak pernah aktif di deploy produksi Vercel, walau env-nya terisi.
+ * Hanya untuk laptop sendiri: tidak pernah aktif di deploy Vercel mana pun (Production
+ * maupun Preview), walau env-nya terisi. Cookie demo bisa dibuat siapa saja, jadi mode
+ * ini tidak boleh terbuka di internet.
  */
 
 export const DEMO_COOKIE = "cashies_demo";
@@ -12,7 +14,7 @@ export const DEMO_COOKIE = "cashies_demo";
 export const DEMO_USER_ID = "00000000-0000-4000-8000-000000000001";
 
 export function isDemoMode(): boolean {
-  if (process.env.VERCEL_ENV === "production") return false;
+  if (process.env.VERCEL || process.env.VERCEL_ENV) return false;
   return process.env.DEMO_MODE === "true";
 }
 

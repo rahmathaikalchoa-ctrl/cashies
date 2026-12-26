@@ -40,6 +40,7 @@ export async function getRecentTransactions(limit = 5): Promise<Transaction[]> {
     .select("*")
     .order("occurred_at", { ascending: false })
     .order("created_at", { ascending: false })
+    .order("id", { ascending: false })
     .limit(limit);
   if (error) throw new Error(`Gagal memuat transaksi: ${error.message}`);
   return (data ?? []).map(toTransaction);

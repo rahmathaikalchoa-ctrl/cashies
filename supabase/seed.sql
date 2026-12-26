@@ -34,9 +34,9 @@ declare
 begin
   select id into cash from public.wallets where user_id = uid and name = 'Tunai';
   insert into public.wallets (user_id, name, type, initial_balance, icon, color)
-    values (uid, 'BCA', 'bank', 2000000, 'landmark', '#2563eb') returning id into bank;
+    values (uid, 'BCA', 'bank', 2000000, 'landmark', '#257de0') returning id into bank;
   insert into public.wallets (user_id, name, type, initial_balance, icon, color)
-    values (uid, 'GoPay', 'ewallet', 150000, 'smartphone', '#06b6d4') returning id into ewal;
+    values (uid, 'GoPay', 'ewallet', 150000, 'smartphone', '#00b894') returning id into ewal;
 
   insert into public.transactions (user_id, type, amount, wallet_id, category_id, occurred_at, note)
   select uid, 'income', 4500000, bank, c.id, date_trunc('month', d)::date, 'Gaji'

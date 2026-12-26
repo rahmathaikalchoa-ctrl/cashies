@@ -17,7 +17,7 @@ const CATEGORIES: Category[] = [
   { id: "tagihan", name: "Tagihan", kind: "expense", icon: "receipt", color: "#ec4647", isArchived: false, isSystem: false },
   { id: "lain-out", name: "Lainnya", kind: "expense", icon: "circle-ellipsis", color: "#64748b", isArchived: false, isSystem: false },
   { id: "gaji", name: "Gaji", kind: "income", icon: "briefcase", color: "#008a17", isArchived: false, isSystem: false },
-  { id: "freelance", name: "Freelance", kind: "income", icon: "laptop", color: "#00b894", isArchived: false, isSystem: false },
+  { id: "freelance", name: "Freelance", kind: "income", icon: "laptop", color: "#f2a600", isArchived: false, isSystem: false },
   { id: "lain-in", name: "Lainnya", kind: "income", icon: "circle-ellipsis", color: "#64748b", isArchived: false, isSystem: false },
   { id: "adj-in", name: "Penyesuaian Saldo", kind: "income", icon: "scale", color: "#94a3b8", isArchived: false, isSystem: true },
   { id: "adj-out", name: "Penyesuaian Saldo", kind: "expense", icon: "scale", color: "#94a3b8", isArchived: false, isSystem: true },

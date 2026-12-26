@@ -7,7 +7,16 @@ const amount = z
   .positive("Nominal harus lebih dari 0")
   .max(MAX_AMOUNT, "Nominal terlalu besar");
 const id = z.string().min(1, "Wajib dipilih");
-const occurredAt = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid");
+/** "YYYY-MM-DD" yang tanggalnya benar-benar ada (menolak mis. 2026-02-31). */
+export const isoDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid")
+  .refine((s) => {
+    const [y, m, d] = s.split("-").map(Number);
+    const date = new Date(Date.UTC(y, m - 1, d));
+    return date.getUTCFullYear() === y && date.getUTCMonth() === m - 1 && date.getUTCDate() === d;
+  }, "Tanggal tidak valid");
+const occurredAt = isoDate;
 const note = z
   .string()
   .trim()

@@ -37,4 +37,12 @@ describe("transactionSchema", () => {
   it("menolak tanggal tidak valid", () => {
     expect(transactionSchema.safeParse({ ...base, occurredAt: "26/12/2026", type: "expense", categoryId: "c1" }).success).toBe(false);
   });
+
+  it.each(["2026-02-31", "2026-13-01", "2026-00-10", "2026-04-31", "26-12-2026"])("tanggal tidak valid ditolak: %s", (occurredAt) => {
+    expect(transactionSchema.safeParse({ ...base, occurredAt, type: "expense", categoryId: "c1" }).success).toBe(false);
+  });
+
+  it("tanggal kabisat 29 Feb 2028 diterima", () => {
+    expect(transactionSchema.safeParse({ ...base, occurredAt: "2028-02-29", type: "expense", categoryId: "c1" }).success).toBe(true);
+  });
 });

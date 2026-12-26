@@ -44,6 +44,25 @@ export async function login(_prev: AuthState, formData: FormData): Promise<AuthS
   redirect("/dashboard");
 }
 
+/** Pesan Supabase Auth (bahasa Inggris) → bahasa Indonesia. */
+function registerErrorMessage(error: { code?: string; status?: number; message: string }): string {
+  const code = error.code ?? "";
+  const msg = error.message.toLowerCase();
+  if (code === "user_already_exists" || code === "email_exists" || msg.includes("already registered")) {
+    return "Email ini sudah terdaftar. Silakan login.";
+  }
+  if (code === "weak_password" || msg.includes("password")) {
+    return "Password terlalu lemah atau mudah ditebak. Coba password lain yang lebih panjang.";
+  }
+  if (code.startsWith("over_") || error.status === 429 || msg.includes("rate limit")) {
+    return "Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.";
+  }
+  if (code === "email_address_invalid" || msg.includes("invalid")) return "Alamat email tidak valid.";
+  if (code === "signup_disabled") return "Pendaftaran akun baru sedang ditutup.";
+  console.error("register", error);
+  return "Gagal mendaftar. Coba lagi sebentar.";
+}
+
 export async function register(_prev: AuthState, formData: FormData): Promise<AuthState> {
   const parsed = registerSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return fail("Periksa kembali isian", z.flattenError(parsed.error).fieldErrors);
@@ -58,7 +77,7 @@ export async function register(_prev: AuthState, formData: FormData): Promise<Au
       emailRedirectTo: `${await getSiteUrl()}/auth/callback?next=/dashboard`,
     },
   });
-  if (error) return fail(error.message);
+  if (error) return fail(registerErrorMessage(error));
 
   // Konfirmasi email aktif → belum ada sesi
   if (!data.session) {

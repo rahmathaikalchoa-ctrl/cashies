@@ -261,21 +261,21 @@ begin
   );
 
   insert into public.categories (user_id, name, kind, icon, color, is_system) values
-    (new.id, 'Makan',      'expense', 'utensils',        '#f97316', false),
-    (new.id, 'Transport',  'expense', 'bus',             '#0ea5e9', false),
-    (new.id, 'Kos/Rumah',  'expense', 'house',           '#8b5cf6', false),
-    (new.id, 'Kuliah',     'expense', 'graduation-cap',  '#14b8a6', false),
-    (new.id, 'Hiburan',    'expense', 'gamepad-2',       '#ec4899', false),
-    (new.id, 'Tagihan',    'expense', 'receipt',         '#ef4444', false),
+    (new.id, 'Makan',      'expense', 'utensils',        '#f47230', false),
+    (new.id, 'Transport',  'expense', 'bus',             '#257de0', false),
+    (new.id, 'Kos/Rumah',  'expense', 'house',           '#6a4ce2', false),
+    (new.id, 'Kuliah',     'expense', 'graduation-cap',  '#00b894', false),
+    (new.id, 'Hiburan',    'expense', 'gamepad-2',       '#ee7fac', false),
+    (new.id, 'Tagihan',    'expense', 'receipt',         '#ec4647', false),
     (new.id, 'Lainnya',    'expense', 'circle-ellipsis', '#64748b', false),
-    (new.id, 'Gaji',       'income',  'briefcase',       '#22c55e', false),
-    (new.id, 'Freelance',  'income',  'laptop',          '#10b981', false),
+    (new.id, 'Gaji',       'income',  'briefcase',       '#008a17', false),
+    (new.id, 'Freelance',  'income',  'laptop',          '#f2a600', false),
     (new.id, 'Lainnya',    'income',  'circle-ellipsis', '#64748b', false),
     (new.id, 'Penyesuaian Saldo', 'income',  'scale', '#94a3b8', true),
     (new.id, 'Penyesuaian Saldo', 'expense', 'scale', '#94a3b8', true);
 
   insert into public.wallets (user_id, name, type, icon, color)
-  values (new.id, 'Tunai', 'cash', 'wallet', '#22c55e');
+  values (new.id, 'Tunai', 'cash', 'wallet', '#008a17');
 
   return new;
 end;
@@ -353,7 +353,6 @@ as $$
     from tx join public.categories c on c.id = tx.category_id
     where tx.type = 'expense'
     group by c.id
-    order by total desc
   ),
   daily as (
     select
@@ -362,23 +361,32 @@ as $$
       coalesce(sum(amount) filter (where type = 'expense'), 0)::bigint as expense
     from tx
     group by occurred_at
-    order by occurred_at
   )
   select jsonb_build_object(
     'income',  totals.income,
     'expense', totals.expense,
     'net',     totals.income - totals.expense,
+    -- ORDER BY di dalam jsonb_agg: urutan CTE tidak dijamin terbawa ke agregat
     'byCategory', coalesce((select jsonb_agg(jsonb_build_object(
-        'categoryId', id, 'name', name, 'icon', icon, 'color', color, 'total', total)) from by_cat), '[]'::jsonb),
+        'categoryId', id, 'name', name, 'icon', icon, 'color', color, 'total', total)
+        order by total desc, name) from by_cat), '[]'::jsonb),
     'daily', coalesce((select jsonb_agg(jsonb_build_object(
-        'date', day, 'income', income, 'expense', expense)) from daily), '[]'::jsonb)
+        'date', day, 'income', income, 'expense', expense)
+        order by day) from daily), '[]'::jsonb)
   )
   from totals;
 $$;
 
 -- ============================================================
 -- Grant: hanya role authenticated
+-- Ditulis eksplisit: proyek Supabase bisa diset tidak otomatis membuka tabel baru
+-- ke Data API. RLS di atas tetap membatasi baris per user.
 -- ============================================================
+grant usage on schema public to authenticated;
+revoke all on public.profiles, public.wallets, public.categories, public.transactions, public.budgets from anon;
+grant select, update on public.profiles to authenticated;
+grant select, insert, update, delete on public.wallets, public.categories, public.transactions, public.budgets to authenticated;
+
 revoke all on function public.get_wallet_balances() from public, anon;
 revoke all on function public.get_monthly_summary(date, date) from public, anon;
 grant execute on function public.get_wallet_balances() to authenticated;
