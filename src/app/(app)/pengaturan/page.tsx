@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
 import { logout } from "@/features/auth/actions";
+import { ProfileForm } from "@/features/profile/components/profile-form";
 import { getProfile } from "@/features/profile/queries";
 import { currentPeriod, formatPeriodLabel } from "@/lib/period";
 import { getToday } from "@/lib/today";
@@ -18,6 +19,13 @@ export default function SettingsPage() {
     <>
       <PageHeader title="Lainnya" />
       <div className="flex max-w-xl flex-col gap-6">
+        <section aria-labelledby="profil-heading" className="flex flex-col gap-2">
+          <h2 id="profil-heading" className="text-sm font-medium text-muted-foreground">Profil & periode</h2>
+          <Suspense fallback={<div className="h-56 animate-pulse rounded-2xl bg-muted" />}>
+            <Profile />
+          </Suspense>
+        </section>
+
         <ul className="divide-y overflow-hidden rounded-2xl border">
           <li>
             <Link href="/kategori" className={linkRow}>
@@ -48,6 +56,11 @@ export default function SettingsPage() {
       </div>
     </>
   );
+}
+
+async function Profile() {
+  const [profile, today] = await Promise.all([getProfile(), getToday()]);
+  return <ProfileForm displayName={profile.displayName} monthStartDay={profile.monthStartDay} today={today} />;
 }
 
 async function ExportLinks() {

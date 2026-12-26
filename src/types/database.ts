@@ -21,7 +21,6 @@ export type Database = {
           category_kind: Database["public"]["Enums"]["category_kind"]
           created_at: string
           id: string
-          period: string
           updated_at: string
           user_id: string
         }
@@ -32,7 +31,6 @@ export type Database = {
           category_kind?: Database["public"]["Enums"]["category_kind"]
           created_at?: string
           id?: string
-          period: string
           updated_at?: string
           user_id: string
         }
@@ -42,7 +40,6 @@ export type Database = {
           category_kind?: Database["public"]["Enums"]["category_kind"]
           created_at?: string
           id?: string
-          period?: string
           updated_at?: string
           user_id?: string
         }

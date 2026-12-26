@@ -123,3 +123,12 @@ export function demoMonthlySummary(period: Period, monthStartDay: number): Month
     daily: [...daily.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([date, v]) => ({ date, ...v })),
   };
 }
+
+export function demoBudgets(): { categoryId: string; amount: number }[] {
+  return [
+    { categoryId: "kos", amount: 1_200_000 },
+    { categoryId: "makan", amount: 600_000 },
+    { categoryId: "transport", amount: 150_000 },
+    { categoryId: "hiburan", amount: 50_000 },
+  ];
+}

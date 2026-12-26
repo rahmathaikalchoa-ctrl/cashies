@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { MonthPicker } from "@/components/layout/month-picker";
 import { PageHeader } from "@/components/layout/page-header";
+import { BudgetAlerts } from "@/features/budgets/components/budget-alerts";
 import { CategoryBars } from "@/features/dashboard/category-bars";
 import { DailySpendChart } from "@/features/dashboard/daily-spend-chart";
 import { getMonthlySummary } from "@/features/dashboard/queries";
@@ -39,6 +40,11 @@ async function DashboardContent({ searchParams }: { searchParams: PageProps<"/da
       </div>
       <div className="lg:col-span-2 xl:col-span-3">
         <SummaryCards summary={summary} />
+      </div>
+      <div className="empty:hidden lg:col-span-2 xl:col-span-3">
+        <Suspense fallback={null}>
+          <BudgetAlerts summary={summary} period={period} />
+        </Suspense>
       </div>
       <CategoryBars summary={summary} />
       <div className="xl:col-span-2">
